@@ -309,6 +309,13 @@ private:
   int32_t m_lastSingleClickXCursor;
   int32_t m_lastSingleClickYCursor;
 
+  // carries the fractional leftover from fakeMouseWheel's delta scaling so that a
+  // string of small scroll deltas (e.g. from a Wayland high-resolution scroll
+  // source) still eventually crosses a full scroll step, instead of each one
+  // being silently truncated to zero.
+  mutable double m_scrollRemainderX = 0.0;
+  mutable double m_scrollRemainderY = 0.0;
+
   IEventQueue *m_events;
 
   std::unique_ptr<Thread> m_getDropTargetThread;

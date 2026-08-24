@@ -627,9 +627,26 @@ void OSXScreen::fakeMouseWheel(ScrollDelta delta) const
   if (delta.x != 0 || delta.y != 0) {
     // use server's acceleration with a little boost since other platforms
     // take one wheel step as a larger step than the mac does.
-    delta = applyScrollModifier(
-        {static_cast<int32_t>(3.0 * delta.x / s_scrollDelta), static_cast<int32_t>(3.0 * delta.y / s_scrollDelta)}
-    );
+    //
+    // carry forward any fractional remainder from the previous call so a run of
+    // small deltas (e.g. Wayland high-resolution scroll at low compositor speed)
+    // still accumulates into a full step instead of each being truncated to zero.
+    double scaledX = 3.0 * delta.x / s_scrollDelta + m_scrollRemainderX;
+    double scaledY = 3.0 * delta.y / s_scrollDelta + m_scrollRemainderY;
+
+    int32_t intX = static_cast<int32_t>(scaledX);
+    int32_t intY = static_cast<int32_t>(scaledY);
+
+    m_scrollRemainderX = scaledX - intX;
+    m_scrollRemainderY = scaledY - intY;
+
+    if (intX == 0 && intY == 0) {
+      // nothing has accumulated to a full step yet; remainder is carried forward.
+      return;
+    }
+
+    delta = applyScrollModifier({intX, intY});
+
     // create a scroll event, post it and release it.  not sure if kCGScrollEventUnitLine
     // is the right choice here over kCGScrollEventUnitPixel
     CGEventRef scrollEvent = CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitLine, 2, delta.y, delta.x);
