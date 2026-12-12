@@ -625,11 +625,14 @@ void OSXComputer::fakeMouseRelativeMove(int32_t dx, int32_t dy) const
 void OSXComputer::fakeMouseWheel(ScrollDelta delta) const
 {
   if (delta.x != 0 || delta.y != 0) {
+    // use server's acceleration with a little boost since other platforms
+    // take one wheel step as a larger step than the mac does.
+    //
     // carry forward any fractional remainder from the previous call so a run of
     // small deltas (e.g. Wayland high-resolution scroll at low compositor speed)
     // still accumulates into a full step instead of each being truncated to zero.
-    double scaledX = static_cast<double>(delta.x) / s_scrollDelta + m_scrollRemainderX;
-    double scaledY = static_cast<double>(delta.y) / s_scrollDelta + m_scrollRemainderY;
+    double scaledX = 3.0 * delta.x / s_scrollDelta + m_scrollRemainderX;
+    double scaledY = 3.0 * delta.y / s_scrollDelta + m_scrollRemainderY;
 
     int32_t intX = static_cast<int32_t>(scaledX);
     int32_t intY = static_cast<int32_t>(scaledY);
