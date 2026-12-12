@@ -24,7 +24,9 @@ install:
 build:
     # -S = path to source
     # -G = build generator name
-    cmake -S . --build build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
     cmake --build build --target package -j12
-    cmake --build build --target package -j12
-    sudo dpkg -i build/deskflow-1.26.0.1-ubuntu-resolute-x86_64.deb
+
+[linux]
+install:
+    sudo dpkg -i build/deskflow-*-ubuntu-resolute-x86_64.deb
