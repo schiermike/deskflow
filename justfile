@@ -29,4 +29,4 @@ build:
 
 [linux]
 install:
-    sudo dpkg -i build/deskflow-*-ubuntu-resolute-x86_64.deb
+    sudo dpkg -i build/deskflow-*-ubuntu-*-x86_64.deb
