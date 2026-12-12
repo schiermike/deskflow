@@ -77,7 +77,7 @@ constexpr std::uint32_t NumLockKeycode = 77;
 void EiKeyStateTests::initTestCase()
 {
   m_arch.init();
-  m_log.setFilter(LogLevel::Level::Verbose);
+//   m_log.setFilter(LogLevel::Level::Verbose);
 }
 
 void EiKeyStateTests::clearStaleModifiers_shiftDownAndNumLockOn_shiftClearedAndNumLockPreserved()
